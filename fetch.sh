@@ -181,7 +181,10 @@ crawl_root() {
   if [ "$kind" = "database" ]; then
     crawl_database "$id" ""
   else
-    crawl_page "$id" ""
+    # Roots are forced: Notion does not bump a page's last_edited_time when a
+    # child database is created or pages move under it, so the cached child
+    # list of an "unchanged" root goes stale. One extra blocks request per root.
+    crawl_page "$id" "" "" force
   fi
 }
 
