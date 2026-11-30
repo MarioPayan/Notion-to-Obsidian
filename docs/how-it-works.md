@@ -15,6 +15,7 @@ file, the output layout and the code.
 - [Troubleshooting](#troubleshooting)
 - [Code layout](#code-layout)
 - [The README images](#the-readme-images)
+- [The offline test](#the-offline-test)
 
 ## What it mirrors
 
@@ -227,8 +228,8 @@ Every note starts with frontmatter (`id`, `kind`, `last_edited`, `parent`,
 - The `id` in each note's frontmatter is the Notion page id, ready for the
   Notion API or MCP tools.
 
-There is intentionally no CI workflow: a scheduled sync in a public repo
-would publish your vault.
+There is intentionally no scheduled sync workflow: in a public repo it would
+publish your vault. The CI workflow only runs the offline test below.
 
 ## Troubleshooting
 
@@ -254,7 +255,7 @@ lib/render.sh     cache → output/ and vault/
 lib/log.sh        progress line, counters, failure list
 lib/jq/           jq filters: vault.jq (notes), extract_refs (what to crawl), status,
                   blocks_to_md, rich_text, simplify
-tools/            README images: a fake Notion workspace and the SVG generator
+tools/            a fake Notion workspace, the offline test and the README image generator
 ```
 
 ## The README images
@@ -275,3 +276,16 @@ two SVGs.
 
 Change a log line, the note layout or the folder structure and rerun it, or the
 README starts showing output the script no longer produces.
+
+## The offline test
+
+```sh
+python3 tools/test_fetch.py
+```
+
+It runs `fetch.sh` against the same fake workspace, once with the default
+English notes and once with `"language": "es"`, and checks that every note is
+written, the request counts quoted above (2 idle, 4 after one row edit), the
+banner, label and index entry of a page trashed in Notion, and that switching
+the language replaces the index file. `.github/workflows/ci.yml` runs it on
+Linux and on macOS with the Homebrew packages.

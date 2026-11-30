@@ -1,0 +1,31 @@
+# Runs fetch.sh against the fake Notion workspace in tools/demo_notion.py, on
+# Linux and on macOS with the Homebrew packages the README names. It needs no
+# token and never touches a real workspace.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install bash, coreutils, jq and flock (macOS)
+        if: runner.os == 'macOS'
+        run: brew install bash coreutils jq flock
+      - name: Versions
+        run: |
+          bash --version | head -1
+          jq --version
+          command -v flock
+      - name: Offline test
+        run: python3 tools/test_fetch.py

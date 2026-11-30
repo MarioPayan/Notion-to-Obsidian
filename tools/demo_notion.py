@@ -102,15 +102,16 @@ SCHEMA = {
 
 
 class Workspace:
-    """The API's view of the fictional pages; `edited` is mutable between runs."""
+    """The API's view of the fictional pages; `edited` and `trashed` are mutable between runs."""
 
     def __init__(self):
         self.edited = {i: OLD for i in [ROOT, SWAP, DB, TOMATO, BASIL, GARLIC]}
+        self.trashed = set()
         self.requests = []
 
     def page(self, i):
         common = {"object": "page", "id": dashed(i), "last_edited_time": self.edited[i],
-                  "in_trash": False, "archived": False, "is_archived": False}
+                  "in_trash": i in self.trashed, "archived": False, "is_archived": False}
         if i in PAGES:
             return {**common, "parent": PAGES[i]["parent"], "properties": {"title": title_prop(PAGES[i]["title"])}}
         name, bed, status, planted, _ = ROWS[i]
@@ -138,7 +139,8 @@ class Workspace:
                 "data_sources": [{"id": dashed(DS), "name": "Plantings"}]}
 
     def search(self):
-        hits = [self.page(i) for i in [ROOT, SWAP, TOMATO, BASIL, GARLIC]]
+        # Like Notion, search and database queries leave trashed pages out.
+        hits = [self.page(i) for i in [ROOT, SWAP, TOMATO, BASIL, GARLIC] if i not in self.trashed]
         return sorted(hits, key=lambda p: p["last_edited_time"], reverse=True)
 
     def answer(self, method, path):
@@ -154,7 +156,8 @@ class Workspace:
             return 200, {"object": "data_source", "id": dashed(DS), "title": [rt("Plantings")],
                          "parent": {"type": "database_id", "database_id": dashed(DB)}, "properties": SCHEMA}
         if parts[:1] == ["data_sources"] and parts[-1:] == ["query"]:
-            return 200, {"results": [self.page(i) for i in ROWS], "has_more": False, "next_cursor": None}
+            return 200, {"results": [self.page(i) for i in ROWS if i not in self.trashed], "has_more": False,
+                         "next_cursor": None}
         if parts[:1] == ["blocks"] and parts[-1:] == ["children"] and (nid in PAGES or nid in ROWS):
             return 200, {"results": self.blocks(nid), "has_more": False, "next_cursor": None}
         if parts == ["search"]:
