@@ -213,7 +213,7 @@ def note(path, vault):
         c.runs(m + pad, top + i * lh, note_parts(line, i <= front_end), size)
 
     props = find(lambda l: l == "## Properties")
-    photo = find(lambda l: "(en Notion)" in l)
+    photo = find(lambda l: "(in Notion)" in l)
     content = find(lambda l: l == "## Content")
 
     bx = m + panel_w + 14

@@ -9,6 +9,7 @@
 : "${CACHE_DIR:?}"
 : "${OUTPUT_DIR:?}"
 : "${VAULT_DIR:?}"
+: "${NOTES_LANG:?}"
 JQ_DIR="$ROOT_DIR/lib/jq"
 
 # Concatenate every cached page/db node to stdout.
@@ -142,7 +143,7 @@ write_vault() {
   mkdir -p "$VAULT_DIR"
   log_info "Building vault → $VAULT_DIR/"
   local n moved
-  read -r n moved < <(_cat_cache | jq -n -L "$JQ_DIR" --raw-output0 -f "$JQ_DIR/vault.jq" \
+  read -r n moved < <(_cat_cache | jq -n -L "$JQ_DIR" --raw-output0 --arg lang "$NOTES_LANG" -f "$JQ_DIR/vault.jq" \
     | _write_tree "$VAULT_DIR")
   log_ok "Wrote ${n:-0} markdown files$(_moved_note "${moved:-0}")"
 }

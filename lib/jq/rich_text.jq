@@ -1,6 +1,8 @@
 # Shared helpers: rich text → markdown, mention titles, Notion-hosted files.
 # Used as a module (`include "rich_text";`, run jq with -L lib/jq).
 
+include "lang";
+
 def normalize_id: gsub("-"; "") | ascii_downcase;
 
 def meaningful: type == "string" and . != "" and . != "Untitled" and . != "Untitled DB";
@@ -48,7 +50,7 @@ def file_md($label; $caption):
   | if $kind == "external" and ($url | is_signed_url | not) then
       "[" + (if ($caption | meaningful) then $caption else $name end) + "](" + $url + ")"
     else
-      "📎 " + $name + " (en Notion)" + (if ($caption | meaningful) then " — " + $caption else "" end)
+      "📎 " + $name + tr(" (in Notion)"; " (en Notion)") + (if ($caption | meaningful) then " — " + $caption else "" end)
     end;
 
 def render_rt($titles):

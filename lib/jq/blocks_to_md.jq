@@ -7,6 +7,7 @@
 # in Notion render as their name only (their signed URLs expire in an hour).
 
 include "rich_text";
+include "lang";
 
 def resolve_title($titles; $id): title_for($titles; $id; null);
 
@@ -59,8 +60,8 @@ def render_one($depth; $num; $titles):
     if ($body.title | meaningful) or ($titles[$b.id | normalize_id] | meaningful)
     then [$ind + "- ▦ " + wikilink($titles; $b.id; $body.title)]
     elif ($titles["_view:" + ($b.id | normalize_id)] | meaningful)
-    then [$ind + "- ▦ [[" + $titles["_view:" + ($b.id | normalize_id)] + "]] (vista)"]
-    else [$ind + "- ▦ (vista de base de datos)"] end
+    then [$ind + "- ▦ [[" + $titles["_view:" + ($b.id | normalize_id)] + "]]" + tr(" (view)"; " (vista)")]
+    else [$ind + "- ▦ " + tr("(database view)"; "(vista de base de datos)")] end
   elif $b.type == "link_to_page" then
     (if $body.type == "page_id" then $body.page_id
      elif $body.type == "database_id" then $body.database_id

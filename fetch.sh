@@ -9,7 +9,7 @@
 #   --full   full crawl; also re-checks the status of pages it did not reach
 #   --help   this text
 #
-# Other knobs (concurrency, debug, sync_margin_minutes) come from config.json
+# Other knobs (concurrency, debug, sync_margin_minutes, language) come from config.json
 # when it exists, else from defaults. NOTION_TOKEN comes from the environment or
 # .env (gitignored). DEBUG=true forces verbose logging. Ctrl-C is safe: every
 # page is its own atomic cache file, so a killed run resumes on the next one.
@@ -81,6 +81,12 @@ CONCURRENCY="$(cfg concurrency 3)"
 # Notion timestamps are minute-granular and search indexing lags a little, so
 # an incremental run looks back this far before the previous run's start.
 SYNC_MARGIN_MINUTES="$(cfg sync_margin_minutes 5)"
+# Language of the text written into notes (status banners, labels, the index).
+NOTES_LANG="$(cfg language en)"
+case "$NOTES_LANG" in
+  en|es) ;;
+  *) echo "Unknown language '$NOTES_LANG' in $CONFIG_FILE: use \"en\" or \"es\"" >&2; exit 2 ;;
+esac
 
 if [ -n "$NAME" ]; then
   CACHE_DIR="mirrors/$NAME/cache"

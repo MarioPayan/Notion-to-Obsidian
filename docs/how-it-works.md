@@ -30,7 +30,7 @@ file, the output layout and the code.
   Notion hierarchy, linked with `[[Title]]` wiki-links. Page mentions,
   relations and tables become wiki-links and markdown tables.
 - Writes `output/`: one simplified JSON file per page or database.
-- Files stored in Notion appear by name only (`📎 receipt.pdf (en Notion)`):
+- Files stored in Notion appear by name only (`📎 receipt.pdf (in Notion)`):
   Notion's download links expire after an hour, so they are never written.
 - Never deletes a note because its page disappeared from Notion: the note is
   kept and marked with the page's status (see [Page status](#page-status)).
@@ -144,20 +144,25 @@ The first `--full` run after upgrading also moves every note that was filed
 under a page that merely mentioned it to its real parent, without refetching
 it; its old file is removed.
 
-A note whose page is not active keeps its content and gets a banner on top
-(in Spanish, like the rest of the generated text):
+A note whose page is not active keeps its content and gets a banner on top:
 
 ```markdown
-> ⚠️ Esta página está archivada en Notion desde 15-01-2026
+> ⚠️ This page has been archived in Notion since 2026-01-15
 ```
 
-For `outside` the banner reads `> ⚠️ Esta página está fuera de las raíces
-sincronizadas (solo se mencionaba) desde 15-01-2026`.
+For `outside` the banner reads `> ⚠️ This page has been outside the synced
+roots (it was only mentioned) since 2026-01-15`.
 
-Database row and child listings mark those notes, e.g. `[[Old task]] (archivada)`,
-and `_estado.md` at the vault root lists every non-active note with its status
-and date (or says that everything is active). The labels are `archivada`,
-`en la papelera`, `no accesible` and `fuera de las raíces`.
+Database row and child listings mark those notes, e.g. `[[Old task]] (archived)`,
+and `_status.md` at the vault root lists every non-active note with its status
+and date (or says that everything is active). The labels are `archived`,
+`in the trash`, `unreachable` and `outside the roots`.
+
+All of that generated text is English by default. With `"language": "es"` in
+`config.json` it is Spanish instead (`> ⚠️ Esta página está archivada en Notion
+desde 15-01-2026`, `(archivada)`, `(en Notion)`, `(vista)`), and the index is
+`_estado.md`. Switching language rewrites every note on the next run and
+replaces the old index file.
 
 Notes are only ever deleted when a page is renamed or moved inside the
 mirror: its old file is removed so there is no duplicate. To drop notes for
@@ -172,6 +177,7 @@ good, delete them by hand or delete the profile folder and run again.
 | `concurrency`         | `3`      | Root URLs crawled in parallel.                      |
 | `sync_margin_minutes` | `5`      | Look-back added to each incremental window.         |
 | `debug`               | `false`  | Verbose logs (or `DEBUG=true` in the environment).  |
+| `language`            | `en`     | Text written into notes: `en` or `es`.              |
 | `cache_dir`           | `.cache` | Default mode only: raw cache and sync state.        |
 | `output_dir`          | `output` | Default mode only: simplified JSON.                 |
 | `vault_dir`           | `vault`  | Default mode only: markdown notes.                  |
@@ -191,7 +197,7 @@ mirrors/<name>/
         Tasks.md                     # database: schema + list of rows
         Tasks/
           Write the first draft.md   # row: properties + content
-    _estado.md                       # pages no longer active, or outside the roots
+    _status.md                       # pages no longer active, or outside the roots
   output/<id>.json                   # {id, kind, title, last_edited, parentId, status, status_since, properties|schema, childRefs}
   cache/page_<id>.json, db_<id>.json # raw Notion responses (blocks included) + status
   cache/_sync_state.json             # last successful run, per root
@@ -200,14 +206,14 @@ mirrors/<name>/
 Every note starts with frontmatter (`id`, `kind`, `last_edited`, `parent`,
 `notion_status`, `status_since`), then `## Properties`, `## Content` and
 `## Linked` (child pages and databases). A linked database view renders as
-`[[Tasks]] (vista)` and gets no note of its own. `vault/.notion-paths` and
+`[[Tasks]] (view)` and gets no note of its own. `vault/.notion-paths` and
 `output/.notion-paths` record where each page was last written.
 
 ## Using it from an AI assistant
 
 - **Sync right before reading:** run `./fetch.sh --name NAME --root URL`, then
   read `mirrors/NAME/vault/` with grep or a file reader. Start from the root
-  page's note and follow the folders; check `_estado.md` for pages that are
+  page's note and follow the folders; check `_status.md` for pages that are
   gone from Notion.
 - **The mirror is read-only.** Never edit files in the vault, output or cache
   folders; the next run overwrites them.
