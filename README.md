@@ -38,12 +38,12 @@ line above adds them.
 | **Read-only** | It never writes to Notion: every call is a read, and the token only needs *Read content* |
 | **Incremental** | After the first run it asks Notion's search what changed. Nothing changed: 2 API calls; one row edited: 4 ([measured](docs/how-it-works.md#incremental-sync)) |
 | **Plain files** | One note per page, database and row, in folders that follow Notion, linked with `[[wiki-links]]` |
-| **Nothing vanishes** | A page later trashed, archived or unshared keeps its note, marked with its status and listed in `_estado.md` |
+| **Nothing vanishes** | A page later trashed, archived or unshared keeps its note, marked with its status and listed in `_status.md` |
 | **No dead links** | A file stored in Notion shows by name: its download link expires in an hour, so it is never written |
 | **Small enough to read** | About 2,000 lines of bash and jq. No runtime, no daemon, no package to install |
 
-The generated text inside the notes (status banners, `_estado.md`, labels such as
-`(en Notion)`) is in Spanish.
+The text it adds inside the notes (status banners, `_status.md`, labels such as
+`(in Notion)`) is English; `"language": "es"` in `config.json` makes it Spanish.
 
 **[How it works](docs/how-it-works.md)**: profiles and several roots, incremental
 sync and its limits, page status, config, output layout, using it from an AI
