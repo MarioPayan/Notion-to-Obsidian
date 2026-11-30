@@ -13,6 +13,7 @@ Read-only, incremental, and nothing to install but `curl` and `jq`.
 ## Get it
 
 ```sh
+brew install bash coreutils jq flock   # macOS only; Linux has these already
 git clone https://github.com/MarioPayan/Notion-to-Obsidian.git
 cd Notion-to-Obsidian
 echo 'NOTION_TOKEN=ntn_...' > .env
@@ -27,7 +28,8 @@ which is gitignored; open that folder as a vault in Obsidian, or grep it.
 
 Run the same command again to sync. Add `--full` now and then to also catch pages
 that were trashed, deleted or moved away. Needs `bash` 4.3+, `curl`, `jq` 1.7+,
-GNU `date` and `flock`, which a Linux box has; a stock macOS does not.
+GNU `date` and `flock`: a Linux box has them, and on macOS the `brew install`
+line above adds them.
 
 ## Why
 

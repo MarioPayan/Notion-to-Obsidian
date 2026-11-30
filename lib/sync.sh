@@ -33,8 +33,9 @@ sync_state_write() {
 }
 
 # iso_minus_minutes ISO MINUTES → ISO in the same format.
+# Needs GNU date (-d); fetch.sh sets GNU_DATE to date, or gdate on macOS.
 iso_minus_minutes() {
-  date -u -d "@$(( $(date -u -d "$1" +%s) - $2 * 60 ))" +%Y-%m-%dT%H:%M:%S.000Z
+  "$GNU_DATE" -u -d "@$(( $("$GNU_DATE" -u -d "$1" +%s) - $2 * 60 ))" +%Y-%m-%dT%H:%M:%S.000Z
 }
 
 # Load "id kind status parentId" for every cached node into the global

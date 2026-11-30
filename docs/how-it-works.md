@@ -56,8 +56,10 @@ queries, which are `POST` reads; nothing is ever written back to Notion.
 4. **Run it** with a profile (next section).
 
 Requirements: `bash` 4.3+ (associative arrays, `wait -n`), `curl`, `jq` 1.7+
-(for `--raw-output0`), GNU `date` (for `date -d`) and `flock` (util-linux).
-A stock macOS has none of bash 4, GNU `date` or `flock`.
+(for `--raw-output0`), GNU `date` (for `date -d`) and `flock`. A Linux box has
+them all. A stock macOS has none of bash 4, GNU `date` or `flock`; with
+[Homebrew](https://brew.sh/), `brew install bash coreutils jq flock` adds them,
+and `fetch.sh` uses coreutils' `gdate` when the system `date` is not GNU.
 
 ## Profiles and the default mode
 

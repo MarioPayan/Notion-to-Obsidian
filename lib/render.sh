@@ -14,8 +14,7 @@ JQ_DIR="$ROOT_DIR/lib/jq"
 
 # Concatenate every cached page/db node to stdout.
 _cat_cache() {
-  find "$CACHE_DIR" -maxdepth 1 \( -name 'page_*.json' -o -name 'db_*.json' \) -print0 \
-    | xargs -0 -r cat
+  find "$CACHE_DIR" -maxdepth 1 \( -name 'page_*.json' -o -name 'db_*.json' \) -exec cat {} +
 }
 
 # _write_tree DIR: read NUL-separated (id, relative path, content) triples on

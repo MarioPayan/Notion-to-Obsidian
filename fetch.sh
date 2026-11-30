@@ -46,9 +46,16 @@ export ROOT_DIR
 cd "$ROOT_DIR"
 
 # ---- Prerequisites ---------------------------------------------------------
-for cmd in curl jq; do
+MAC_HINT="on macOS: brew install bash coreutils jq flock"
+if [ "${BASH_VERSINFO[0]}" -lt 4 ] || { [ "${BASH_VERSINFO[0]}" -eq 4 ] && [ "${BASH_VERSINFO[1]}" -lt 3 ]; }; then
+  echo "Needs bash 4.3 or newer, this is $BASH_VERSION ($MAC_HINT)" >&2
+  exit 1
+fi
+# GNU date (for date -d): the system date on Linux, coreutils' gdate on macOS.
+if date --version >/dev/null 2>&1; then GNU_DATE="date"; else GNU_DATE="gdate"; fi
+for cmd in curl jq flock "$GNU_DATE"; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
-    echo "Missing required tool: $cmd" >&2
+    echo "Missing required tool: $cmd ($MAC_HINT)" >&2
     exit 1
   fi
 done
